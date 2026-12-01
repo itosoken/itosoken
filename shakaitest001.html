@@ -113,6 +113,17 @@ main{padding-bottom:96px}
 .ov-box{width:min(1000px,100%);background:#f4f7f6;border-radius:20px;padding:16px;box-shadow:0 20px 50px #0006}
 .ov-foot{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 @media(max-width:760px){.prog-chip{margin-left:0;padding:6px 12px;font-size:12.5px}.prog-chip b{font-size:17px}.fab{right:10px;bottom:10px;padding:10px 14px 10px 12px;font-size:12.5px}.fab-t{display:none}.sumi{width:38px;height:38px;font-size:18px;line-height:32px}}
+
+.hero-map{display:grid;gap:8px;align-items:stretch}
+.map-row{display:grid;grid-template-columns:250px 1fr;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;background:var(--tint)}
+.map-label{background:var(--accent);color:#fff;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.map-label b{font-size:15.5px;font-weight:800;line-height:1.45}
+.map-count{font-size:12.5px;line-height:1.5}.map-count strong{font-size:18px;font-weight:800;margin:0 1px}
+.map-bar{display:block;height:7px;border-radius:99px;background:#ffffff45;overflow:hidden}.map-bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.map-cells{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:10px 12px}
+.map-cells .gap{width:9px;height:1px}
+@media(min-width:761px){.map-cells .cell{width:36px;height:36px}}
+@media(max-width:760px){.map-row{grid-template-columns:1fr}.map-label{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 12px}.map-label b{font-size:14.5px}.map-bar{width:100%}.map-cells{padding:8px;gap:4px}.hero-map .map-cells .gap{width:6px;height:1px}}
 </style></head>
 <body class="no-ruby"><header><div><div class="brand">ITO SOKEN · STUDY</div><strong><ruby>社会福祉士<rt>しゃかいふくしし</rt></ruby>74<ruby>単元<rt>たんげん</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>テスト</strong></div><button id="rubyToggle" aria-pressed="false">ふりがな：なし</button><button id="hdrProg" class="prog-chip" onclick="overview()" aria-label="全体の達成状況をみる"></button></header><main id="app"></main><button id="fab" class="fab" onclick="overview()" aria-label="全体の達成状況をみる"></button><div id="ov" class="ov" hidden><div class="ov-box" role="dialog" aria-modal="true" aria-label="全体の達成状況"><div id="ovBody"></div><div class="ov-foot"><button class="primary" onclick="home();window.scrollTo(0,0)">トップページへ</button><button onclick="closeOv()">とじる</button></div></div></div><footer>いとう<ruby>総研<rt>そうけん</rt></ruby> · 26<ruby>単元<rt>たんげん</rt></ruby> / 74<ruby>項目<rt>こうもく</rt></ruby> / 888<ruby>問<rt>もん</rt></ruby></footer>
 <script>
@@ -135,8 +146,9 @@ function hero(){const ok=DATA.filter(passed).length,total=DATA.length,pct=Math.r
  const msg=ok===0?'まずは1<ruby>項目<rt>こうもく</rt></ruby>、<ruby>全問<rt>ぜんもん</rt></ruby><ruby>正解<rt>せいかい</rt></ruby>をめざしましょう。':rest===0?'74<ruby>項目<rt>こうもく</rt></ruby>すべて<ruby>合格<rt>ごうかく</rt></ruby>！ <ruby>全体像<rt>ぜんたいぞう</rt></ruby>が<ruby>完成<rt>かんせい</rt></ruby>しました。':`あと <b>${rest}</b><ruby>項目<rt>こうもく</rt></ruby>で、<ruby>全体像<rt>ぜんたいぞう</rt></ruby>が<ruby>完成<rt>かんせい</rt></ruby>します。`;
  return `<section class="hero" aria-label="全体の達成状況"><div class="hero-top"><div class="hero-count"><span class="hero-lbl"><ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>達成<rt>たっせい</rt></ruby><ruby>状況<rt>じょうきょう</rt></ruby></span><div class="hero-num">74<ruby>項目<rt>こうもく</rt></ruby><ruby>中<rt>ちゅう</rt></ruby> <strong>${ok}</strong><ruby>項目<rt>こうもく</rt></ruby> <ruby>合格<rt>ごうかく</rt></ruby></div></div><div class="hero-pct"><strong>${pct}</strong>%</div></div>
  <div class="hero-bar" role="progressbar" aria-label="全体の達成率" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${ok/total*100}%"></i></div><p class="hero-msg">${msg}</p>
- <div class="hero-map" aria-label="74項目の合格マップ">${DATA.map((u,k)=>`${k&&DATA[k-1].domain!==u.domain?'<span class="gap"></span>':''}<button class="cell ${passed(u)?'on':''}" style="${palette(u.course)}" onclick="start(${u.n})" title="${u.n} ${escapeText(u.name)}${passed(u)?'（合格）':''}" aria-label="${u.n} ${escapeText(u.name)}${passed(u)?' 合格':''}">${u.n}</button>`).join('')}</div>
- <p class="hero-note"><ruby>色<rt>いろ</rt></ruby>がついたマスが<ruby>合格<rt>ごうかく</rt></ruby>した<ruby>項目<rt>こうもく</rt></ruby>です。マスをおすと、その<ruby>項目<rt>こうもく</rt></ruby>のテストがはじまります。</p></section>`}
+ <div class="hero-map" aria-label="74項目の合格マップ">${domains.map((dn,di)=>{const us=DATA.filter(u=>u.domain===di),okd=us.filter(passed).length;
+  return `<div class="map-row" data-domain="${di}"><div class="map-label"><b>${dn}</b><span class="map-count">${us.length}項目中 <strong>${okd}</strong>項目 済</span><span class="map-bar"><i style="width:${okd/us.length*100}%"></i></span></div><div class="map-cells">${us.map((u,k)=>`${k&&us[k-1].course!==u.course?'<span class="gap"></span>':''}<button class="cell ${passed(u)?'on':''}" style="${palette(u.course)}" onclick="start(${u.n})" title="${u.n} ${escapeText(u.name)}${passed(u)?'（合格）':''}" aria-label="${u.n} ${escapeText(u.name)}${passed(u)?' 合格':''}">${u.n}</button>`).join('')}</div></div>`}).join('')}</div>
+ <p class="hero-note"><ruby>色<rt>いろ</rt></ruby>がついたマスが<ruby>合格<rt>ごうかく</rt></ruby>した<ruby>項目<rt>こうもく</rt></ruby>です。マスのすきまは<ruby>単元<rt>たんげん</rt></ruby>の<ruby>区切<rt>くぎ</rt></ruby>りです。マスをおすと、その<ruby>項目<rt>こうもく</rt></ruby>のテストがはじまります。</p></section>`}
 function updateProg(){const ok=DATA.filter(passed).length,pct=Math.round(ok/DATA.length*100);document.getElementById('hdrProg').innerHTML=`<span>全体の達成状況</span><b>${ok}</b> / 74項目　<b>${pct}</b>%`;document.getElementById('fab').innerHTML=`<span class="fab-up">▲</span><span class="fab-t">${unit?'全体の達成状況':'トップへもどる'}</span><span class="fab-n"><b>${ok}</b>/74 済</span>`}
 function closeOv(){document.getElementById('ov').hidden=true;document.getElementById('ovBody').innerHTML=''}
 function overview(){if(!unit){closeOv();window.scrollTo({top:0,behavior:'smooth'});return}document.getElementById('ovBody').innerHTML=hero();document.getElementById('ov').hidden=false}
