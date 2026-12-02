@@ -560,5 +560,28 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:v
   });
 })();
 </script>
+<script>
+/* learningBOX（SCORM 1.2）：教材として開いたら「学習完了」を記録する。learningBOX以外（ホームページなど）では何もしない */
+(function(){
+  var api=null,done=false;
+  function find(w){var n=0;try{while(w&&n<12){if(w.API)return w.API;if(w.parent===w)break;w=w.parent;n++}}catch(e){}return null}
+  function record(){
+    if(done)return;
+    try{api=find(window)||(window.opener?find(window.opener):null)}catch(e){api=null}
+    if(!api)return;
+    try{
+      api.LMSInitialize("");
+      api.LMSSetValue("cmi.core.lesson_status","completed");
+      api.LMSCommit("");
+      done=true;
+    }catch(e){}
+  }
+  function finish(){if(api&&done){try{api.LMSCommit("");api.LMSFinish("")}catch(e){}api=null}}
+  record();
+  if(!done){window.addEventListener("load",record);setTimeout(record,1500)}
+  window.addEventListener("pagehide",finish);
+  window.addEventListener("beforeunload",finish);
+})();
+</script>
 </body>
 </html>
