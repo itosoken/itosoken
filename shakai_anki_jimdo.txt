@@ -1,0 +1,1 @@
+<iframe src="https://itosoken.github.io/itosoken/shakai_anki/" title="社会福祉士 暗記カード" style="display:block;width:100%;height:90vh;min-height:640px;max-height:1000px;border:1px solid #d9dee6;border-radius:12px;background:#f5f7fa;" loading="lazy"></iframe>
