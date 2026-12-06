@@ -81,11 +81,6 @@ export function ageChart(rows, exams, chartButton) {
       ${multiple ? `<p class="age-note">親子など、複数の年齢層が対象の${multiple}問は、該当する各層に1問ずつ数えています。</p>` : ''}
       ${family ? `<p class="age-note">${drill('family', family, '家族だけに年齢の記載がある' + family + '問', 'age-inline')}は、利用者の年齢別集計から除いています。</p>` : ''}
     </section></div>
-    <details class="age-detail" open><summary>試験回別の問題数</summary>
-      <div class="matrix-scroll" tabindex="0" role="region" aria-label="試験回別の年齢分類">
-        <table class="matrix age-table"><thead><tr><th scope="col">分類（問）</th>${exams.map(e => '<th scope="col">第' + e.round + '回</th>').join('')}<th scope="col">合計</th></tr></thead><tbody>${tableRows}</tbody></table>
-      </div>
-    </details>
     <details class="age-detail"><summary>年齢の数え方</summary>
       <p>事例文と設問に書かれた、登場人物の事例時点の年齢・月齢・年代を確認しました。「高校2年生」「高齢者」などの表現だけの場合は、年齢の記載なしとしました。</p>
       <p>年齢別のグラフでは、相談・支援や制度の適用を問われる人を対象とします。同じ問題に同じ年齢層の人が複数いても1問です。「60歳代前半」は成人に含め、「60歳代」のように65歳をまたぐ表記は、その人の区分を保留しています。</p>

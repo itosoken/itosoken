@@ -48,13 +48,10 @@ const initial = () => ({
 let state = initial();
 // 描画中の切り口。グラフは全切り口を順に描き、問題一覧は最後に選ばれた切り口（state.view）で描く。
 let activeView = 'overview';
-// トップページには全体・知識系/対応系・ライフイベントの表だけを出し、残りはボタンで開く。
-const extraKeys = ['breakdown', 'age', 'guide', 'subject'];
+const extraKeys = [];
+// 詳しい分析（分類の内訳・年齢別・ライフイベントと社会保障制度・科目系統別）は、ボタンで開かず常に続けて表示する。
 function showExtra() {
-  for (const panel of document.querySelectorAll('[data-extra]')) panel.hidden = panel.dataset.extra !== state.open;
-  for (const button of document.querySelectorAll('#more-views [data-open]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.open === state.open));
-  }
+  for (const panel of document.querySelectorAll('[data-extra]')) panel.hidden = false;
 }
 function openExtra(key) {
   state.open = key;
@@ -81,9 +78,72 @@ function start() {
   $('#type').innerHTML = '<option value="all">すべての型</option>' + options(types);
   renderStats();
   renderEventHighlight();
+  renderSubjectRank();
+  renderAgeSummary();
   render();
-  if (extraKeys.includes(requestedView)) openExtra(requestedView);
-  else if (viewKeys.includes(requestedView)) document.getElementById(`view-${requestedView}`).scrollIntoView({block: 'start'});
+  if (requestedView === 'guide') document.getElementById('view-guide').scrollIntoView({block: 'start'});
+  else if (extraKeys.includes(requestedView)) openExtra(requestedView);
+  else if (viewKeys.includes(requestedView)) document.getElementById(`view-${requestedView}`)?.scrollIntoView({block: 'start'});
+}
+
+// 科目別（類似する旧・新科目を同じ系統にまとめたもの）の事例問題数を、5回分の合計が多い順に並べる。
+function renderSubjectRank() {
+  const totals = groups.map((name, group) => {
+    const rows = questions.filter(q => examFor.get(q.round).subjects[q.subject].group === group);
+    return {name, count: rows.length, recent: rows.filter(q => q.round >= 37).length};
+  }).sort((a, b) => b.count - a.count || b.recent - a.recent);
+  const cut = totals[9].count;
+  const top = totals.filter(row => row.count >= cut);
+  const all = questions.length;
+  const high = top[0].count;
+  let rank = 0;
+  const items = top.map((row, index) => {
+    if (index === 0 || row.count !== top[index - 1].count) rank = index + 1;
+    return `
+      <li class="rank-row${rank <= 3 ? ' lead' : ''}">
+        <span class="rank-no">${rank}</span>
+        <span class="rank-name">${escape(row.name)}</span>
+        <span class="rank-track" aria-hidden="true"><i style="width:${percent(row.count, high)}%"></i></span>
+        <span class="rank-count"><b>${row.count}</b>問<small>${percent(row.count, all).toFixed(1)}%</small></span>
+      </li>`;
+  }).join('');
+  const covered = sum(top.map(row => row.count));
+  const socialWork = sum(totals.filter(row => row.name.startsWith('ソーシャルワーク')).map(row => row.count));
+  const feature = (className, label, count) => `<div class="exam-type ${className}">
+      <dt>${label}</dt>
+      <dd>${percent(count, all).toFixed(1)}<small>%</small></dd>
+      <dd class="exam-type-detail">事例 全${all}問中 <strong>${count}問</strong></dd>
+    </div>`;
+  $('#subject-features').innerHTML = feature('knowledge', 'ソーシャルワーク2科目', socialWork) + feature('response', `上位${top.length}科目`, covered);
+  $('#subject-feature-bubble').innerHTML = `ソーシャルワークで<b>${Math.floor(percent(socialWork, all) / 10)}割以上</b>、<br>上位${top.length}科目で<b>約${Math.round(percent(covered, all))}％</b>。<br><strong class="knowledge">事例がよく出る科目は<br>決まっています！</strong>`;
+  $('#subject-rank').innerHTML = `
+    <div class="chart-head"><div>
+      <h3 id="subject-rank-title">科目別の事例問題の出題数（第34〜38回の合計）</h3>
+      <p class="chart-note">事例問題 全${all}問を科目別に数え、多い順に上位${top.length}科目を並べました。類似する旧科目と新科目は、同じ科目としてまとめています。割合の分母は全事例数です。</p>
+    </div></div>
+    <ol class="rank-list">${items}</ol>
+    <p class="rank-foot">上位${top.length}科目で <b>${covered}問</b>（全事例の${percent(covered, all).toFixed(1)}%）。</p>`;
+}
+
+// 利用者の年齢別：年齢層が分かる問題のうち、児童・成人・高齢者が登場した割合をイラスト付きで示す。
+function renderAgeSummary() {
+  const bands = [
+    {key: 'child', name: '児童', range: '18歳未満', image: 'school', alt: 'ランドセルを背負った小学生'},
+    {key: 'adult', name: '成人', range: '18〜64歳', image: 'family', alt: '寄り添う夫婦'},
+    {key: 'older', name: '高齢者', range: '65歳以上', image: 'care', alt: '車いすの高齢者と介護する人'}
+  ];
+  const classified = questions.filter(q => matchesAge(q, 'classified'));
+  const rows = bands.map(band => ({...band, count: classified.filter(q => matchesAge(q, band.key)).length}));
+  const top = rows.reduce((best, row) => row.count > best.count ? row : best);
+  $('#age-total').textContent = `年齢層が分かる${classified.length}問（第34〜38回）`;
+  $('#age-cards').innerHTML = rows.map(row => `
+    <div class="age-card ${row.key}${row === top ? ' most' : ''}">
+      <img src="./assets/life/${row.image}.webp" alt="${row.alt}" width="256" height="256" loading="lazy">
+      <p class="age-card-name"><b>${row.name}</b><small>${row.range}</small></p>
+      <p class="age-card-rate">約${Math.round(percent(row.count, classified.length))}<small>%</small></p>
+      <p class="age-card-count">${classified.length}問中 <strong>${row.count}問</strong></p>
+    </div>`).join('') + '<p class="age-cards-note">親子など、複数の年齢層が登場する問題は、それぞれに数えています。</p>';
+  $('#age-bubble').innerHTML = `出題は<strong class="knowledge">${top.name}（${top.range}）</strong><br>の設定が多い！<br>約${Math.round(percent(top.count, classified.length) / 10)}割を占めます。`;
 }
 
 function options(labels) {
@@ -197,6 +257,8 @@ function filtered() {
 
 function render() {
   showExtra();
+  // 根拠となる問題の一覧は、グラフの数値や棒を選んだときだけ表示する。
+  $('#questions').hidden = !state.drill;
   $('#domain').value = state.domain;
   $('#type').value = state.type;
   $('#search').value = state.query;
