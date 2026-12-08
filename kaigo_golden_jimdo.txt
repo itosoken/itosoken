@@ -1,0 +1,1 @@
+<iframe src="https://itosoken.github.io/itosoken/kaigo_golden.html" title="介護福祉士 黄金の法則で解く過去問（第29〜38回）" style="display:block;width:100%;height:90vh;min-height:640px;max-height:1000px;border:1px solid #dbe5df;border-radius:12px;background:#f3f6fa;" loading="lazy"></iframe>
