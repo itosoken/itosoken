@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>共通科目 暗記カード｜いとう総研</title>
+<style>
+:root{--ink:#2c3440;--muted:#667080;--line:#d9dee6;--bg:#f5f7fa;--accent:#2165a4}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:940px;margin:auto;padding:26px 18px 44px}
+h1{font-size:28px;margin:0 0 2px;text-wrap:balance}p.lead{margin:0 0 20px;color:var(--muted)}
+h2{font-size:17px;margin:22px 0 10px;padding-left:10px;border-left:5px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:inherit;text-decoration:none;min-height:62px}
+.card:hover{background:#eef3f9}.card:focus-visible,button:focus-visible{outline:3px solid #7fa9d6;outline-offset:3px}
+.no{color:#fff;border-radius:9px;width:38px;height:38px;display:grid;place-items:center;font-weight:700;flex:none;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:16.5px;flex:1;line-height:1.4}.ct{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{margin-top:26px;color:var(--muted);font-size:13px}
+#viewer{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column}#viewer[hidden]{display:none}
+#bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+#back{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;min-height:42px;padding:6px 14px}#back:hover{background:#eef3f9}
+#vt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frame{flex:1;width:100%;border:0}
+</style></head><body>
+<div class="wrap" id="menu">
+<h1>共通科目 暗記カード</h1>
+<p class="lead">全11セット・942枚。セットをえらんで学習をはじめます。</p>
+<div class="grid">
+<a class="card" href="01_shakaihosho.html" data-title="01 社会保障制度"><span class="no" style="background:#267548">01</span><span class="nm">社会保障制度</span><span class="ct">115枚</span></a>
+<a class="card" href="02_shakaifukushi.html" data-title="02 社会福祉"><span class="no" style="background:#c2550b">02</span><span class="nm">社会福祉</span><span class="ct">106枚</span></a>
+<a class="card" href="03_kanrenseido.html" data-title="03 関連制度"><span class="no" style="background:#2165a4">03</span><span class="nm">関連制度</span><span class="ct">123枚</span></a>
+<a class="card" href="04_shakainoshikumi.html" data-title="04 社会の仕組み"><span class="no" style="background:#7541a2">04</span><span class="nm">社会の仕組み</span><span class="ct">106枚</span></a>
+<a class="card" href="05_igaku.html" data-title="05 医学"><span class="no" style="background:#2165a4">05</span><span class="nm">医学</span><span class="ct">89枚</span></a>
+<a class="card" href="06_shinri.html" data-title="06 心理"><span class="no" style="background:#c2550b">06</span><span class="nm">心理</span><span class="ct">91枚</span></a>
+<a class="card" href="07_socialwork.html" data-title="07 ソーシャルワーク"><span class="no" style="background:#b43f43">07</span><span class="nm">ソーシャルワーク</span><span class="ct">81枚</span></a>
+<a class="card" href="08_shakaichosa.html" data-title="08 社会調査"><span class="no" style="background:#087c78">08</span><span class="nm">社会調査</span><span class="ct">75枚</span></a>
+<a class="card" href="09_rekishi.html" data-title="09 歴史"><span class="no" style="background:#8b680b">09</span><span class="nm">歴史</span><span class="ct">39枚</span></a>
+<a class="card" href="10_kaigai.html" data-title="10 海外"><span class="no" style="background:#5053b2">10</span><span class="nm">海外</span><span class="ct">39枚</span></a>
+<a class="card" href="11_jinmei.html" data-title="11 人名"><span class="no" style="background:#b63772">11</span><span class="nm">人名</span><span class="ct">78枚</span></a>
+</div>
+<footer>いとう総研資格取得支援センター</footer>
+</div>
+<div id="viewer" hidden><div id="bar"><button id="back" type="button">← 一覧にもどる</button><span id="vt"></span></div><iframe id="frame" title="暗記カード"></iframe></div>
+<script>
+(function(){
+  var v=document.getElementById('viewer'),f=document.getElementById('frame'),t=document.getElementById('vt'),m=document.getElementById('menu'),last=null;
+  function open(a){last=a;t.textContent=a.getAttribute('data-title');f.src=a.getAttribute('href');v.hidden=false;m.hidden=true;document.getElementById('back').focus();}
+  function close(){v.hidden=true;m.hidden=false;f.src='about:blank';if(last)last.focus();}
+  document.querySelectorAll('a.card').forEach(function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();open(a);});});
+  document.getElementById('back').addEventListener('click',close);
+})();
+</script>
+</body></html>
