@@ -41,9 +41,11 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 64px}
 .opts{margin-top:8px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:5px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
-.opt .no{flex:none;width:30px;height:30px;margin-top:4px;border:1.5px solid var(--sub);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1;background:#fff}
+.opt .box{flex:none;width:26px;height:26px;margin-top:.42em;border:2px solid var(--sub);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;line-height:1;color:#fff}
+.opt .no{flex:none;min-width:.9em;font-weight:700;text-align:center}
 .opt:has(input:checked){border-color:var(--accent);background:var(--accent-weak)}
-.opt:has(input:checked) .no{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt:has(input:checked) .box{background:var(--accent);border-color:var(--accent)}
+.opt:has(input:checked) .box::after{content:"✓"}
 .opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .ex{display:none;font-size:14.5px;color:var(--sub);line-height:2}
 .note{font-size:13.5px;color:var(--sub);line-height:2;margin-top:6px}
@@ -72,9 +74,10 @@ body.graded .res{display:inline-block}
 body.graded .q.ok .res{background:var(--ok-weak);color:var(--ok)}
 body.graded .q.ng .res{background:var(--ng-weak);color:var(--ng)}
 body.graded .opt.correct{border-color:var(--ok);background:var(--ok-weak)}
-body.graded .opt.correct .no{background:var(--ok);border-color:var(--ok);color:#fff}
+body.graded .opt.correct .box{border-color:var(--ok)}
+body.graded .opt.correct:has(input:checked) .box{background:var(--ok)}
 body.graded .opt.wrong{border-color:var(--ng);background:var(--ng-weak)}
-body.graded .opt.wrong .no{background:var(--ng);border-color:var(--ng);color:#fff}
+body.graded .opt.wrong .box{background:var(--ng);border-color:var(--ng)}
 body.graded #gradeFoot{display:none}
 @media(min-width:1000px){body{font-size:19px}.hd,main{padding-left:28px;padding-right:28px}h1{font-size:17px}.tab b{font-size:18px}.tab span{font-size:14px}.q{padding:18px 22px 14px}}
 @media(max-width:520px){body{font-size:16px}main{padding:12px 10px 56px}.q{padding:12px 12px 10px}.tab b{font-size:15px}}
@@ -131,7 +134,7 @@ function build(){
     h+=d.s.map(function(x){return'<p>'+r(x)+'</p>'}).join("");
     if(d.img)h+='<img src="'+d.img+'" alt="'+(d.n==8?'マーク':'図')+'"'+(d.n==8?' class="small"':'')+'>';
     h+='<div class="opts">';
-    d.o.forEach(function(o,i){h+='<label class="opt"><input type="radio" name="q'+d.n+'" value="'+(i+1)+'"><span class="no">'+(i+1)+'</span><span><span>'+r(o)+'</span><span class="ex">'+(i+1==d.a?'○':'×')+'　'+r(d.e[i])+'</span></span></label>'});
+    d.o.forEach(function(o,i){h+='<label class="opt"><input type="radio" name="q'+d.n+'" value="'+(i+1)+'"><span class="box"></span><span class="no">'+(i+1)+'</span><span><span>'+r(o)+'</span><span class="ex">'+(i+1==d.a?'○':'×')+'　'+r(d.e[i])+'</span></span></label>'});
     h+='</div>';
     if(d.note)h+=d.note.map(function(x){return'<div class="note">'+r(x)+'</div>'}).join("");
     html[p]+=h+'</section>';
