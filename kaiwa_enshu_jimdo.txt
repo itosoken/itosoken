@@ -1,0 +1,1 @@
+<iframe src="https://itosoken.github.io/itosoken/kaiwa_enshu/" title="外国人受験者のための 会話形式の問題演習" style="display:block;width:100%;height:90vh;min-height:640px;max-height:1000px;border:1px solid #dbe5df;border-radius:12px;background:#f3f6fa;" loading="lazy"></iframe>
