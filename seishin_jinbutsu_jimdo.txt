@@ -1,0 +1,1 @@
+<iframe src="https://itosoken.github.io/itosoken/seishin_jinbutsu.html" title="精神保健福祉士 歌で覚える人物シリーズ" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="display:block;width:100%;height:90vh;min-height:640px;max-height:1000px;border:1px solid #ecd9dd;border-radius:12px;background:#fff;" loading="lazy"></iframe>
