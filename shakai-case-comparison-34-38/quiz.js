@@ -55,8 +55,44 @@ try {
   }
 } catch (error) { storageOK = false; }
 function save() {
+  if (LMS.on) { LMS.update(); return; }
   try { localStorage.setItem(KEY, JSON.stringify({version: 1, answers, results, history})); storageOK = true; } catch (error) { storageOK = false; }
 }
+// ===== learningBOX（SCORM 1.2）への学習記録。learningBOXで開いていないとき（ホームページ等）は何もしない =====
+// 開いたら「学習中」、6つのライフイベントすべてに「クリア」（60問すべて正解）が付いたら「学習完了」。一度完了したら解き直しても戻さない
+const LMS=(()=>{
+  const find=w=>{for(let n=0;w&&n<12;n++){try{if(w.API)return w.API;}catch(e){}if(!w.parent||w.parent===w)break;w=w.parent;}return null;};
+  let api=find(window);if(!api){try{api=window.opener&&find(window.opener);}catch(e){}}
+  if(!api)return{on:false,update(){},bar:()=>''};
+  const call=(f,...a)=>{try{return api[f](...a);}catch(e){return '';}};
+  let fin=false,pending=0,done=false;const cleared=new Set();
+  call('LMSInitialize','');
+  // 同じパソコンを複数の受講者が使っても混ざらないよう、端末側の控えは受講者ごとに分ける
+  const who=String(call('LMSGetValue','cmi.core.student_id')||call('LMSGetValue','cmi.core.student_name')||''),LKEY=who?KEY+'-lms-'+who:'';
+  const code=q=>(answers[idOf(q)]||[]).join('');
+  const encode=()=>['1',Date.now(),done?1:0,ALL.map(q=>cleared.has(idOf(q))?1:0).join(''),ALL.map(code).join(',')].join('|');
+  const parse=t=>{const p=String(t||'').split('|');return p.length===5&&p[0]==='1'?{ts:+p[1],done:p[2]==='1',ok:p[3],ans:p[4].split(',')}:null;};
+  let local=null;try{local=LKEY&&parse(localStorage.getItem(LKEY));}catch(e){}
+  const remote=parse(call('LMSGetValue','cmi.suspend_data')),d=remote&&local?(local.ts>remote.ts?local:remote):remote||local;
+  answers={};results={};history={};
+  if(d)ALL.forEach((q,i)=>{const id=idOf(q);
+    if(d.ok[i]==='1')cleared.add(id);
+    const c=d.ans[i]||'';if(!c)return;const a=[...c].map(Number);answers[id]=a;
+    if(a.length===answerOf(id).length)results[id]=history[id]=isCorrect(id,a)?'correct':'wrong';});
+  const st=call('LMSGetValue','cmi.core.lesson_status');
+  done=st==='completed'||st==='passed'||!!(remote&&remote.done)||!!(local&&local.done);
+  const put=commit=>{if(fin)return;const t=encode();try{if(LKEY)localStorage.setItem(LKEY,t);}catch(e){}
+    call('LMSSetValue','cmi.core.lesson_status',done?'completed':'incomplete');call('LMSSetValue','cmi.suspend_data',t);
+    if(commit){call('LMSCommit','');pending=0;}};
+  const check=()=>{for(const q of ALL)if(results[idOf(q)]==='correct')cleared.add(idOf(q));const now=!done&&cleared.size===ALL.length;if(now)done=true;return now;};
+  check();put(true);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pending)put(true);});
+  addEventListener('pagehide',()=>{if(fin)return;put(true);call('LMSFinish','');fin=true;});
+  addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+  return{on:true,update(){const now=check();pending++;put(now||pending>=5);},
+    bar(){const n=cleared.size,t=ALL.length;return done?'<p class="lms done"><b>学習完了</b>6つのライフイベントをすべてクリアしました。学習完了として記録されました。</p>'
+      :`<p class="lms"><b>学習中</b>問題編の6つのライフイベントすべてに「クリア」が付くと学習完了です（正解 ${n} / ${t}問、あと${t-n}問）。</p>`;}};
+})();
 const nCorrect = list => list.filter(q => history[idOf(q)] === 'correct').length;
 
 /* ---------- 分析編と問題編の切り替え ---------- */
@@ -140,13 +176,13 @@ function boardTile(i) {
 function buildQuiz() {
   let html = `<section class="wrap cq-intro"><p class="hero-label">社会福祉士国家試験 <span></span> 第34〜38回</p><h1>問題編<small>6つのライフイベント</small></h1>
     <div class="cq-guide"><img src="./assets/lecturer.png" width="403" height="430" alt=""><p class="cq-bubble">答えを選ぶと、その場で正解と解説が出ます。全問正解したライフイベントには「クリア」が付きます。</p></div>
-    <div class="cq-stats" id="cq-stats"></div><h2 class="cq-board-h">一覧</h2><div class="cq-board" id="cq-board"></div></section><div class="wrap">`;
+    <div class="cq-stats" id="cq-stats"></div><div data-lms aria-live="polite"></div><h2 class="cq-board-h">一覧</h2><div class="cq-board" id="cq-board"></div></section><div class="wrap">`;
   EVENTS.forEach((event, i) => {
     html += `<section class="cq-sec" id="cq-sec-${i}" style="--tone:${event.tone}"><div class="cq-sec-head"><img class="cq-sec-img" src="./assets/life/${event.image}.webp" alt="" width="96" height="96"><h2><span>${i + 1}</span><i>${event.name}</i></h2><span id="cq-count-${i}"></span></div>
       <p class="cq-hint">選択肢を選ぶと、その場で採点します。2つ選ぶ問題は、2つ目を選んだときに採点します。</p>
       <div id="cq-list-${i}">${event.questions.map((q, k) => question(q, k, event.questions.length)).join('')}</div><div id="cq-result-${i}"></div></section>`;
   });
-  html += `<div class="cq-page-end"><button type="button" data-top>↑ トップに戻る</button><button type="button" data-back>← 分析編に戻る</button></div>
+  html += `<div data-lms></div><div class="cq-page-end"><button type="button" data-top>↑ トップに戻る</button><button type="button" data-back>← 分析編に戻る</button></div>
     <p class="cq-storage" id="cq-storage"></p></div>`;
   $('quiz-page').innerHTML = html;
 }
@@ -160,7 +196,8 @@ function refresh(only) {
   $('cq-board').innerHTML = EVENTS.map((event, i) => boardTile(i)).join('');
   const cleared = EVENTS.filter(event => nCorrect(event.questions) === event.questions.length).length;
   $('cq-stats').innerHTML = `<div><strong>${nCorrect(ALL)}<small> / ${ALL.length}</small></strong><span>正解した問題</span></div><div><strong>${cleared}<small> / ${EVENTS.length}</small></strong><span>クリアしたライフイベント</span></div>`;
-  $('cq-storage').innerHTML = `${storageOK ? '学習記録は、お使いの端末のブラウザ内に保存されます。' : 'この環境では学習記録を保存できません。画面を閉じると記録が消えます。'}　<button type="button" class="cq-quiet" data-resetall>${resetArmed ? '本当に消去する（元に戻せません）' : '記録をすべて消去'}</button>`;
+  $('cq-storage').innerHTML = `${LMS.on ? '学習記録は、learningBOXに保存されます。' : storageOK ? '学習記録は、お使いの端末のブラウザ内に保存されます。' : 'この環境では学習記録を保存できません。画面を閉じると記録が消えます。'}　<button type="button" class="cq-quiet" data-resetall>${resetArmed ? '本当に消去する（元に戻せません）' : '記録をすべて消去'}</button>`;
+  for (const el of document.querySelectorAll('[data-lms]')) el.innerHTML = LMS.bar();
   const cta = $('quiz-cta-count');
   if (cta) cta.textContent = `${ALL.length}問`;
 }

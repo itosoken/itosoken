@@ -872,3 +872,7 @@ body:has(.event-study[open]) { overflow: hidden; }
 .cq-actions { gap: 12px; }
 @media (max-width: 760px) { .cq-sec-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 0; } .cq-sec-img { width: 68px; height: 68px; } .cq-sec-head h2 { font-size: 1.3rem; } .cq-sec-head > span { margin-left: 0; } }
 .cq-foot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+/* learningBOXの学習状況（learningBOXで開いたときだけ表示） */
+.lms { margin: 18px 0; padding: 12px 18px; border-radius: 12px; background: #fff7e6; border: 2px solid #f0b54a; font-weight: 700; color: #1f2a37; }
+.lms b { display: inline-block; margin-right: 12px; padding: 1px 14px; border-radius: 20px; background: #dc6002; color: #fff; }
+.lms.done { background: #eaf6f3; border-color: #0b7a6e; } .lms.done b { background: #0b7a6e; }
