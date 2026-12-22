@@ -46,7 +46,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:48
 @media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#pane{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;border-radius:16px}#back{display:none}}
 @media(max-width:899px){body.open #lp,body.open .chips,body.open header,body:not(.open) #pane{display:none}main{gap:0}body.open #pane{margin-inline:-16px}}
 </style>
-<div class="w"><div class="chips" id="chips" role="group" aria-label="絞り込み"></div>
+<div class="w"><div class="chips" id="chips" role="group" aria-label="絞り込みと並べ替え"></div>
 <main><section id="lp" aria-label="人物一覧"><p id="cnt" aria-live="polite"></p><ul id="list"></ul></section>
 <style>
 #pane{background:var(--bg)}
@@ -106,11 +106,11 @@ const real=p=>Q.filter(q=>q.who.includes(p.no));
 // 確認問題：キーワードから人物を選ぶ。似た業績の人物は選択肢から外す
 const own=p=>{const c=P.filter(x=>x!==p&&!(p.grp&&x.grp===p.grp)),o=[1,2,3].map(i=>c[(p.no*7+i*11)%c.length]);o.splice(p.no%4,0,p);
  return{id:'k'+p.no,src:'確認問題（オリジナル）',q:`「${p.kw}」に最も関係の深い人物を1つ選びなさい。`,o:o.map(x=>x.name),a:[o.indexOf(p)+1],e:`${p.name}　${p.pts[0]}。`}};
-const F=[['すべて',()=>1],['3回以上出題',p=>p.total>2],['直近の第28回',p=>p.h[13].length],['第27回',p=>p.h[12].length],['第26回',p=>p.h[11].length],['歌あり',p=>song(p)],['日本の人物',p=>!p.roman]];
+const F=[['すべて',()=>1],['3回以上出題',p=>p.total>2],['直近の第28回',p=>p.h[13].length],['第27回',p=>p.h[12].length],['第26回',p=>p.h[11].length],['出題回数が多い順',()=>1,1],['日本の人物',p=>!p.roman]];
 let f=0,cur=null,mode='';
-function list(){const k=norm($('q').value),r=P.filter(p=>F[f][1](p)&&p.hay.includes(k));
+function list(){const k=norm($('q').value),r=P.filter(p=>F[f][1](p)&&p.hay.includes(k));if(F[f][2])r.sort((a,b)=>b.total-a.total||a.no-b.no);
  $('chips').innerHTML=F.map((x,i)=>`<button data-f="${i}" aria-pressed="${i===f}">${x[0]}</button>`).join('');
- $('cnt').textContent=r.length?`${r.length}人（歌あり ${r.filter(song).length}人）`:'見つかりません。別の言葉で探してみてください。';
+ $('cnt').textContent=r.length?`${r.length}人${F[f][2]?'（14年間の出題回数が多い順）':''}`:'見つかりません。別の言葉で探してみてください。';
  $('list').innerHTML=r.map(p=>`<li><button data-p="${p.slug}" aria-current="${p===cur}"><span class="n">${p.no}</span><span class="nm">${esc(p.name)}</span><span class="k">${esc(p.kw)}</span><span class="c"><span class="pl ${song(p)?'':'no'}" title="${song(p)?'歌あり':'歌は準備中'}">${tri}</span>${p.total}回出題</span></button></li>`).join('')}
 function vid(p,a){const v=song(p);
  if(!v)return`<div class="vid"><span class="x">この人物の歌は準備中です${preview?'<small>下の管理用の欄でリンクを登録すると、再生できます</small>':''}</span></div>`;
