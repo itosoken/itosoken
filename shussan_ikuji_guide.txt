@@ -47,9 +47,12 @@ GitHub：https://github.com/itosoken/itosoken/blob/main/shussan_ikuji.html
 GitHubのHTMLを更新すると、埋め込み先にも更新が反映されます。すでに貼り付けてある場合は、貼り直しは不要です。
 
 【learningBOXへの登録】
-「shussan_ikuji_learningbox.zip」をそのままアップロードしてください。中身は index.html の1ファイルで、画像もHTMLの中に組み込んでいます。
+「shussan_ikuji_learningbox.zip」をそのままアップロードしてください。中身は index.html と imsmanifest.xml で、画像はHTMLの中に組み込んでいます。
+・開くと「学習中」、全8項目に「クリア」（51問すべて正解）が付くと「学習完了」として記録されます（SCORM 1.2）。
+・一度「学習完了」になると、解き直しても「学習中」には戻りません。
+・learningBOXで開いたときは、回答の記録もlearningBOXに保存します。
 
-【学習記録の保存先】
+【学習記録の保存先】（GitHub・Jimdoで開いた場合）
 回答・採点結果・表示設定は、利用者が使っている端末のブラウザ内に保存します。別の端末やブラウザとは共有されません。
 
 【講義資料（PDF「出産に関する社会保障」）との相違】
@@ -63,3 +66,5 @@ GitHubのHTMLを更新すると、埋め込み先にも更新が反映されま�
 
 【金額について】
 給付率・金額・保険料率は2026年12月時点の内容です。制度や年度が替わったら見直しが必要です。
+
+更新日：2026年12月22日（learningBOXの学習記録「学習中・学習完了」に対応）
