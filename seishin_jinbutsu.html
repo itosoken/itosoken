@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>歌で覚える人物シリーズ</title>
-<meta name="claude:search" content="精神保健福祉士の国家試験に出る48人の人物を、名前やキーワードで検索し、歌の動画・重要ポイント・過去問で覚える学習アプリ。14年分（第15〜28回）の出題傾向の表もある。赤と黄色の曲目リスト風の画面。人物一覧、人物図鑑、人物の歌、過去問演習。">
+<title>精神保健福祉士 専門科目｜歌で覚える人物シリーズ</title>
+<meta name="claude:search" content="精神保健福祉士の国家試験（専門科目）に出る48人の人物を、名前やキーワードで検索し、歌の動画・重要ポイント・過去問で覚える学習アプリ。14年分（第15〜28回）の出題傾向の表もある。赤と黄色の曲目リスト風の画面。人物一覧、人物図鑑、人物の歌、過去問演習。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17090d);--ink:light-dark(#1d0f13,#fbeef0);--sub:light-dark(#6b5359,#c9aab1);--line:light-dark(#ecd9dd,#46232c);--soft:light-dark(#fdf0f2,#2a1118);--red:#d3143f;--redt:light-dark(#c01038,#ff8098);--yel:#ffe11a;--ok:light-dark(#0b6b4f,#6fdcb4)}
@@ -17,7 +17,10 @@ h1,h2,h3{line-height:1.2;margin:0;font-weight:900}
 <style>
 header{background:var(--red);color:#fff}
 header .w{padding-block:18px;display:grid;gap:12px}
-h1{font-size:clamp(26px,5vw,38px)}
+h1{font-size:clamp(20px,3.6vw,28px)}
+.cat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:var(--yel);font-size:clamp(32px,6.4vw,54px);line-height:1.15;margin-bottom:8px}
+.cat b{background:var(--yel);color:#1d0f13;border-radius:10px;padding:2px 14px 4px;font-size:.72em}
+.hd .cat{font-size:19px;font-weight:900;margin:0 0 10px}@media(min-width:900px){.hd .cat{display:none}}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 #q{flex:1 1 260px;min-height:52px;border:0;border-radius:12px;padding:0 16px;font-size:18px;background:#fff;color:#1d0f13}
 #q::placeholder{color:#6b5359}
@@ -26,7 +29,7 @@ h1{font-size:clamp(26px,5vw,38px)}
 .chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:none;font-weight:700}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
-<header><div class="w"><h1>歌で覚える！人物シリーズ</h1>
+<header><div class="w"><h1><span class="cat">精神保健福祉士<b>専門科目</b></span>歌で覚える！人物シリーズ</h1>
 <div class="bar"><input id="q" type="search" placeholder="名前・キーワードで検索（例：ぴねる、治療共同体）" aria-label="人物を検索"><button class="big" id="allq">過去問に挑戦</button><button class="big" id="trd">14年の出題傾向</button></div></div></header>
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:48px}
@@ -115,16 +118,16 @@ function vid(p,a){const v=song(p);
  return`<div class="vid ${v.tall?'tall':''}"><iframe src="${src(v,a)}" title="${esc(p.name)}の歌" allow="autoplay;fullscreen;encrypted-media;picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`}
 const card=q=>`<div class="q" data-q="${q.id}"><div class="src">${q.src}${store[q.id]?'　正解済み':''}</div><p>${esc(q.q)}</p>${q.o.map((o,i)=>`<button class="o" data-o="${i+1}" aria-pressed="false"><b>${i+1}</b><span>${esc(o)}</span></button>`).join('')}<button class="go" disabled>答え合わせ</button><div class="res" aria-live="polite" hidden></div></div>`;
 function person(p,a){cur=p;mode='p';document.body.classList.add('open');const i=P.indexOf(p),r=real(p);
- $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><h2>${esc(p.name)}</h2><p>${esc([p.roman,p.years,p.role].filter(Boolean).join('　'))}</p><p class="kw">${esc(p.kw)}</p></div>${vid(p,a)}
+ $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><div class="cat">精神保健福祉士<b>専門科目</b></div><h2>${esc(p.name)}</h2><p>${esc([p.roman,p.years,p.role].filter(Boolean).join('　'))}</p><p class="kw">${esc(p.kw)}</p></div>${vid(p,a)}
  <div class="bd"><h3>重要ポイント</h3><ul>${p.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="n">国試ナビ2027　${esc(p.nav)}ページ</p>
  <h3>14年間の出題（専門科目）　合計${p.total}回</h3><dl class="ex">${p.h.map((k,j)=>`<div class="${k.length?'on':''}"><dt>${j+15}回</dt><dd>${k.length?k.map(x=>'問'+x).join('<br>'):'－'}</dd></div>`).join('')}</dl>
  <h3>${r.length?'過去問を解く':'問題を解く'}</h3>${[...r,own(p)].map(card).join('')}
  <div class="nv"><button class="nx" data-p="${P[(i+47)%48].slug}">前の人物</button><button class="nx" data-p="${P[(i+1)%48].slug}">次の人物</button></div></div>`;
  list()}
 function quiz(){cur=null;mode='q';document.body.classList.add('open');
- $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><h2>過去問に挑戦</h2><p>人物が登場する過去問 ${Q.length}問　正解済み ${Q.filter(q=>store[q.id]).length}問</p></div><div class="bd">${Q.map(card).join('')}</div>`;list()}
+ $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><div class="cat">精神保健福祉士<b>専門科目</b></div><h2>過去問に挑戦</h2><p>人物が登場する過去問 ${Q.length}問　正解済み ${Q.filter(q=>store[q.id]).length}問</p></div><div class="bd">${Q.map(card).join('')}</div>`;list()}
 function trend(){cur=null;mode='t';document.body.classList.add('open');const N=[...Array(14).keys()],s=[...P].sort((a,b)=>b.total-a.total||a.no-b.no);
- $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><h2>14年の出題傾向</h2><p>第15〜28回・専門科目　合計の多い順。丸が出題された回です（黄色の縁は、その回に2問出題）。</p></div><div class="bd"><table class="tr"><thead><tr><th>人物</th>${N.map(j=>`<th>${j+15}</th>`).join('')}<th>計</th></tr></thead><tbody>${s.map(p=>`<tr><th><button data-p="${p.slug}">${esc(p.name)}</button></th>${p.h.map((k,j)=>`<td>${k.length?`<i class="${k.length>1?'d':''}" role="img" aria-label="第${j+15}回 ${k.length}問"></i>`:''}</td>`).join('')}<td>${p.total}</td></tr>`).join('')}</tbody><tfoot><tr><th>出題された人数</th>${N.map(j=>`<td>${P.filter(p=>p.h[j].length).length}</td>`).join('')}<td></td></tr></tfoot></table></div>`;list()}
+ $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><div class="cat">精神保健福祉士<b>専門科目</b></div><h2>14年の出題傾向</h2><p>第15〜28回・専門科目　合計の多い順。丸が出題された回です（黄色の縁は、その回に2問出題）。</p></div><div class="bd"><table class="tr"><thead><tr><th>人物</th>${N.map(j=>`<th>${j+15}</th>`).join('')}<th>計</th></tr></thead><tbody>${s.map(p=>`<tr><th><button data-p="${p.slug}">${esc(p.name)}</button></th>${p.h.map((k,j)=>`<td>${k.length?`<i class="${k.length>1?'d':''}" role="img" aria-label="第${j+15}回 ${k.length}問"></i>`:''}</td>`).join('')}<td>${p.total}</td></tr>`).join('')}</tbody><tfoot><tr><th>出題された人数</th>${N.map(j=>`<td>${P.filter(p=>p.h[j].length).length}</td>`).join('')}<td></td></tr></tfoot></table></div>`;list()}
 const find=id=>Q.find(q=>q.id===id)||own(P[id.slice(1)-1]);
 const top=()=>{$('pane').scrollTop=0;if(innerWidth<900)scrollTo(0,0)};
 let play=false,y=0;
