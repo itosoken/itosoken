@@ -31,7 +31,9 @@ GitHubのshakaihosho_tekiyo.htmlを更新すると、公開処理の完了後に
 表示枠の中をスクロールして使用します。Jimdoの編集画面で表示されない場合は、公開ページで確認してください。
 
 【learningBOXへの登録】
-「shakaihosho_tekiyo_learningBOX.zip」（中身は index.html の1ファイル）を、learningBOXの教材としてアップロードします。
+「shakaihosho_tekiyo_learningBOX.zip」（中身は index.html と imsmanifest.xml）を、learningBOXの教材としてアップロードします。
+・開くと「学習中」、全10項目に「クリア」（83問すべて正解）が付くと「学習完了」として記録されます（SCORM 1.2）。
+・一度「学習完了」になると、解き直しても「学習中」には戻りません。
 
 【パソコンで開く】
 「shakaihosho_tekiyo.html」をダウンロードし、EdgeまたはChromeで開いてください。
@@ -79,3 +81,4 @@ https://www.cfa.go.jp/policies/hitori-oya/fuyou-teate/
 作成日：2026年11月8日
 更新日：2026年11月24日（項目別の解説を追加、1問ごとの採点に変更、Jimdo用コードを公開ページ表示の形式に変更、トップページの9項目に色付けとイラストを追加）
 更新日：2026年12月6日（「テキスト」と「問題演習」の2ページ構成に変更、過去問9問を最後の1項目にまとめる、クリア表示と間違えた問題だけの解き直しを追加、「魚の視点」のマークを追加）
+更新日：2026年12月22日（learningBOXの学習記録「学習中・学習完了」に対応）
