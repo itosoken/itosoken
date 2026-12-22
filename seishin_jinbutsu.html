@@ -22,7 +22,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .cat b{background:var(--yel);color:#1d0f13;border-radius:10px;padding:2px 14px 4px;font-size:.72em}
 .hd .cat{font-size:19px;font-weight:900;margin:0 0 10px}@media(min-width:900px){.hd .cat{display:none}}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
-#q{flex:1 1 260px;min-height:52px;border:0;border-radius:12px;padding:0 16px;font-size:18px;background:#fff;color:#1d0f13}
+#q{flex:1 1 140px;min-height:52px;border:0;border-radius:12px;padding:0 16px;font-size:18px;background:#fff;color:#1d0f13}
 #q::placeholder{color:#6b5359}
 .big{min-height:52px;border:0;border-radius:12px;background:var(--yel);color:#1d0f13;font-weight:900;padding:0 20px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
@@ -30,7 +30,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <header><div class="w"><h1><span class="cat">精神保健福祉士<b>専門科目</b></span>歌で覚える！人物シリーズ</h1>
-<div class="bar"><input id="q" type="search" placeholder="名前・キーワードで検索（例：ぴねる、治療共同体）" aria-label="人物を検索"><button class="big" id="allq">過去問に挑戦</button><button class="big" id="trd">14年の出題傾向</button></div></div></header>
+<div class="bar"><button class="big" id="trd">14年の出題傾向</button><input id="q" type="search" placeholder="名前・キーワードで検索（例：ぴねる、治療共同体）" aria-label="人物を検索"></div></div></header>
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:48px}
 #list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
@@ -126,8 +126,6 @@ function person(p,a){cur=p;mode='p';document.body.classList.add('open');const i=
  <h3>${r.length?'過去問を解く':'問題を解く'}</h3>${[...r,own(p)].map(card).join('')}
  <div class="nv"><button class="nx" data-p="${P[(i+47)%48].slug}">前の人物</button><button class="nx" data-p="${P[(i+1)%48].slug}">次の人物</button></div></div>`;
  list()}
-function quiz(){cur=null;mode='q';document.body.classList.add('open');
- $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><div class="cat">精神保健福祉士<b>専門科目</b></div><h2>過去問に挑戦</h2><p>人物が登場する過去問 ${Q.length}問　正解済み ${Q.filter(q=>store[q.id]).length}問</p></div><div class="bd">${Q.map(card).join('')}</div>`;list()}
 function trend(){cur=null;mode='t';document.body.classList.add('open');const N=[...Array(14).keys()],s=[...P].sort((a,b)=>b.total-a.total||a.no-b.no);
  $('pane').innerHTML=`<div class="hd"><button id="back">一覧へ戻る</button><div class="cat">精神保健福祉士<b>専門科目</b></div><h2>14年の出題傾向</h2><p>第15〜28回・専門科目　合計の多い順。<b>赤い丸を押すと、その回の過去問を解けます。</b>黄色の縁の丸は、その回に2問出題されています。</p></div><div class="bd"><table class="tr"><thead><tr><th>人物</th>${N.map(j=>`<th>${j+15}</th>`).join('')}<th>計</th></tr></thead><tbody>${s.map(p=>`<tr><th><button data-p="${p.slug}">${esc(p.name)}</button></th>${p.h.map((k,j)=>`<td>${k.length?`<button class="dot" data-g="q-${j+15}-${p.slug}" aria-label="${esc(p.name)} 第${j+15}回の過去問${k.length}問を開く"><i class="${k.length>1?'d':''}"></i></button>`:''}</td>`).join('')}<td>${p.total}</td></tr>`).join('')}</tbody><tfoot><tr><th>出題された人数</th>${N.map(j=>`<td>${P.filter(p=>p.h[j].length).length}</td>`).join('')}<td></td></tr></tfoot></table></div>`;list()}
 function past(p,n){cur=null;mode='g';document.body.classList.add('open');
@@ -136,11 +134,11 @@ const find=id=>Q.find(q=>q.id===id)||own(P[id.slice(1)-1]);
 const top=()=>{$('pane').scrollTop=0;if(innerWidth<900)scrollTo(0,0)};
 let play=false,y=0,ty=0,was='';
 function route(){const h=location.hash.slice(1),p=P.find(x=>x.slug===h),g=h.match(/^q-(\d+)-(.+)$/),gp=g&&P.find(x=>x.slug===g[2]&&x.h[g[1]-15]?.length),from=was;was=h;
- if(p)person(p,play);else if(h==='quiz')quiz();else if(gp)past(gp,+g[1]);else if(h==='trend'){trend();if(from.startsWith('q-')){play=false;$('pane').scrollTop=ty;if(innerWidth<900)scrollTo(0,ty);document.querySelector(`[data-g="${from}"]`)?.focus({preventScroll:true});return}}else{if(innerWidth>=900)person(P[27],false);else{$('pane').innerHTML='';cur=null;list()}document.body.classList.remove('open');scrollTo(0,y);play=false;return}
+ if(p)person(p,play);else if(gp)past(gp,+g[1]);else if(h==='trend'){trend();if(from.startsWith('q-')){play=false;$('pane').scrollTop=ty;if(innerWidth<900)scrollTo(0,ty);document.querySelector(`[data-g="${from}"]`)?.focus({preventScroll:true});return}}else{if(innerWidth>=900)person(P[27],false);else{$('pane').innerHTML='';cur=null;list()}document.body.classList.remove('open');scrollTo(0,y);play=false;return}
  play=false;top()}
 const go=s=>{if(!document.body.classList.contains('open'))y=scrollY;if(location.hash.slice(1)===s)route();else location.hash=s};
 addEventListener('hashchange',route);
-$('q').oninput=list;$('allq').onclick=()=>go('quiz');$('trd').onclick=()=>go('trend');
+if(innerWidth<600)$('q').placeholder='名前・用語で検索';$('q').oninput=list;$('trd').onclick=()=>go('trend');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){f=+b.dataset.f;list()}};
 document.addEventListener('click',e=>{let b=e.target.closest('button');
  // 表の丸は小さいので、近くを押したときも一番近い丸を選ぶ
