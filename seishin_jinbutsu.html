@@ -108,7 +108,7 @@ const real=p=>Q.filter(q=>q.who.includes(p.no));
 // 確認問題：キーワードから人物を選ぶ。似た業績の人物は選択肢から外す
 const own=p=>{const c=P.filter(x=>x!==p&&!(p.grp&&x.grp===p.grp)),o=[1,2,3].map(i=>c[(p.no*7+i*11)%c.length]);o.splice(p.no%4,0,p);
  return{id:'k'+p.no,src:'確認問題（オリジナル）',q:`「${p.kw}」に最も関係の深い人物を1つ選びなさい。`,o:o.map(x=>x.name),a:[o.indexOf(p)+1],e:`${p.name}　${p.pts[0]}。`}};
-const F=[['すべて',()=>1],['3回以上出題',p=>p.total>2],['直近の第28回',p=>p.h[13].length],['第27回',p=>p.h[12].length],['第26回',p=>p.h[11].length],['出題回数が多い順',()=>1,1],['日本の人物',p=>!p.roman]];
+const F=[['すべて',()=>1],['出題回数が多い順',()=>1,1],['第28回',p=>p.h[13].length],['第27回',p=>p.h[12].length],['第26回',p=>p.h[11].length],['日本人',p=>!p.roman]];
 let f=0,cur=null,mode='';
 function list(){const k=norm($('q').value),r=P.filter(p=>F[f][1](p)&&p.hay.includes(k));if(F[f][2])r.sort((a,b)=>b.total-a.total||a.no-b.no);
  $('chips').innerHTML=F.map((x,i)=>`<button data-f="${i}" aria-pressed="${i===f}">${x[0]}</button>`).join('');
