@@ -48,7 +48,13 @@ Jimdoの編集画面で表示されない場合は、公開ページで確認し
 
 <iframe src="https://itosoken.github.io/itosoken/shinzoku.html" title="親族の規定と社会保障 確認テスト" style="display:block;width:100%;height:90vh;min-height:640px;max-height:1000px;border:1px solid #dbe5df;border-radius:12px;background:#f4f7f3;" loading="lazy"></iframe>
 
-【学習記録】
+【learningBOXへの登録】
+「shinzoku_learningBOX.zip」（中身は index.html と imsmanifest.xml）を、learningBOXの教材としてアップロードします。
+・開くと「学習中」、全10項目に「クリア」（70問すべて正解）が付くと「学習完了」として記録されます（SCORM 1.2）。
+・一度「学習完了」になると、解き直しても「学習中」には戻りません。
+・learningBOXで開いたときは、回答の記録もlearningBOXに保存します。
+
+【学習記録】（GitHub・Jimdoで開いた場合）
 回答・採点結果・表示設定は、利用者が使っている端末のブラウザ内に保存します。
 GitHubやJimdoのサーバーへ回答を送信する仕組みはありません。
 別の端末やブラウザへの引継ぎ、管理者による成績の一括閲覧はできません。
@@ -66,3 +72,4 @@ GitHubやJimdoのサーバーへ回答を送信する仕組みはありません
 公式資料へのリンクは、各項目の解説の末尾にあります。
 
 更新日：2026年12月6日（「テキスト」と「問題演習」の2ページ構成に変更、桜のクリアマークと間違えた問題だけの解き直しを追加、「魚の視点」のマークを追加）
+更新日：2026年12月22日（learningBOXの学習記録「学習中・学習完了」に対応）
